@@ -11,21 +11,27 @@ export ZSH_AUTOSUGGEST_USE_ASYNC=true
 _ZSH_PLUGINS="/usr/share/zsh/plugins"
 _enabled_plugins=(
         zsh-autosuggestions
-        zsh-history-substring-search
-        zsh-syntax-highlighting
+#       zsh-history-substring-search
+	      fast-syntax-highlighting
+#       zsh-syntax-highlighting
 )
 for _zsh_plugin in $_enabled_plugins[@]; do
    [[ ! -r "$_ZSH_PLUGINS/$_zsh_plugin/$_zsh_plugin.zsh" ]] || source $_ZSH_PLUGINS/$_zsh_plugin/$_zsh_plugin.zsh
 done
 
 ## config for grml-zsh
-if [[ -r "/etc/zsh/keephack" ]]; then
-    # grml-zsh unset prompt
-    prompt off
-    # grml-zsh unset aliases
-    unalias lsd
-    unset -f trans
-fi
+# if [[ -r "/etc/zsh/keephack" ]]; then
+#     # grml-zsh unset prompt
+#     prompt off
+#     # grml-zsh unset aliases
+#     unalias lsd
+#     unset -f trans
+# fi
+
+HISTFILE=~/.zsh_history
+HISTSIZE=1000000
+SAVEHIST=1000000
+setopt appendhistory
 
 ### config for pure
 #if [[ -r "/usr/share/zsh/functions/Prompts/prompt_pure_setup" ]]; then
@@ -47,6 +53,12 @@ fi
 #    powerline-daemon -q  # run powerline daemon
 #    source $POWERLINE_BINDINGS/zsh/powerline.zsh
 #fi
+
+bindkey  "^[[H"   beginning-of-line
+bindkey  "^[[F"   end-of-line
+bindkey  "^[[3~"  delete-char
+bindkey  "^[[1;5C" forward-word
+bindkey  "^[[1;5D" backward-word
 
 # key bindings fixes for urxvt
 # bindkey "^[[7~" beginning-of-line
@@ -70,8 +82,9 @@ fi
 export SHELL=/bin/zsh
 
 ## for compdef
-autoload -Uz compinit
-compinit
+autoload -U compinitdd
+autoload -Uz compinit && compinit
+zstyle ':completion:*' menu select
 
 # completion for Syu
 compdef -e "words[1]=(pacman -Su);service=pacman;((CURRENT+=1));_pacman" Syu Ge Gc Gw
@@ -122,3 +135,5 @@ function ranger-cd {
     fi
     rm -f -- "$tempfile"
 }
+
+eval "$(atuin init zsh)"
